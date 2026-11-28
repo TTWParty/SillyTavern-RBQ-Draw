@@ -1,7 +1,12 @@
 # 更新日志
 
 > 本文件由 `scripts/gen-changelog.js` 根据 `manifest.json` 中的 `changelogs`（以及 `scripts/` 下的补充说明）自动生成，请不要手动修改。
-> 当前版本：**v0.3.127**
+> 当前版本：**v0.3.128**
+
+## v0.3.128
+
+- 修复跨插件 RBQ.api 共享协议失效
+  - **修复开启漫画模式后无法生图报错**：将 createPluginScopedRbq 由 Object.create 隔离改造为基于 Proxy 的透明作用域代理：继续精确追踪子插件的 Hook、面板、按钮与清理器生命周期，同时所有对 RBQ.api 的导出、覆写与删除（如漫画模式的 mangaProtocol、智能生图的 SDT API、图片隐私模式的渲染拦截、提示词预设的 refreshPromptPresetsUi、ui.panels 移除等）均直接透传至共享 window.RBQ；彻底根除开启漫画模式后智能生图误报「请启用漫画模式插件后再使用漫画分镜」以及跨插件联动失灵的问题
 
 ## v0.3.127
 
