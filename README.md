@@ -2,7 +2,7 @@
 
 RBQ生图扩展是一个 [SillyTavern](https://github.com/SillyTavern/SillyTavern)（酒馆）扩展：它识别聊天消息里的生图标签，在消息中原位显示「生成图片」按钮和生成结果。支持 **NovelAI** 和 **ComfyUI**，也可以通过子插件接入其他生图后端，或让 AI 自动为剧情分镜出图。
 
-当前版本：**v0.3.128** · [更新日志](CHANGELOG.md) · [赞助者](SPONSORS.md) · [QQ 交流群：975575164](#交流与反馈)
+当前版本：**v0.3.129** · [更新日志](CHANGELOG.md) · [赞助者](SPONSORS.md) · [QQ 交流群：975575164](#交流与反馈)
 
 <p align="center">
   <img src="assets/screenshots/inline-card.png" width="640" alt="聊天消息中的生图卡片">
@@ -33,12 +33,12 @@ RBQ生图扩展是一个 [SillyTavern](https://github.com/SillyTavern/SillyTaver
 
 - **消息内出图**：生图按钮和图片直接显示在聊天消息里，点击图片可全屏查看、缩放、翻页。
 - **自动生成**：开启后，AI 回复中的生图标签会自动出图；流式输出时会等回复全部输出完毕再开始。
-- **NovelAI**：支持 V4.5 / V5 模型、V5 算力档位，以及 V4.5 的风格迁移（Vibe Transfer）与精准参考（Precise Reference）。
+- **NovelAI**：支持 V4.5 / V5 模型、V5 官网 Multipart 新格式与算力档位、原生多角色语法（`Char1:...|centers:C3` / 连续浮点坐标），以及 V4.5 的风格迁移（Vibe Transfer）与精准参考（Precise Reference）。
 - **ComfyUI**：导入自己的 API 格式工作流（或 ComfyUI 原图 PNG），自动识别节点并填入提示词、尺寸、种子等参数。
-- **图片缓存与历史**：生成的图片保存在浏览器本地（IndexedDB），刷新后仍在；可在「图片历史」中搜索、收藏、删除，在查看器中下载原图，也可以在「通用设置」中把全部图片导出为 ZIP。
+- **图片隐私与缓存历史**：内置 4 种图片展示模式（标准直出 / 纯净画廊 / 折叠模式 / 剧透毛玻璃遮罩）；生成的图片保存在浏览器本地（IndexedDB），刷新后仍在；可在「图片历史」中搜索、收藏（永久防清理）、删除，在查看器中下载原图，也可以在「通用设置」中把全部图片导出为 ZIP。
 - **配置预设**：多套连接与参数配置一键切换，支持导入/导出。
-- **子插件**：在控制台内浏览和安装子插件，例如由 AI 自动分镜出图的「智能生图触发器」。
-- **手机可用**：适配手机浏览器、iOS Safari 和 TauriTavern。
+- **子插件**：在控制台内浏览和安装子插件（支持正式版/测试版及 jsDelivr CDN 加速通道、前置依赖自动连带安装），例如由 AI 自动分镜出图的「智能生图触发器」。
+- **手机可用**：适配手机浏览器、iOS Safari 和安卓 TauriTavern（v0.3.129 起已原生内置安卓保存修复与死 blob 自愈，开箱即用）。
 
 ## 环境要求
 
@@ -169,9 +169,9 @@ RBQ生图扩展是一个 [SillyTavern](https://github.com/SillyTavern/SillyTaver
 
 | 页面 | 内容 |
 |------|------|
-| 通用设置 | 启用插件、自动生成、界面主题、扫描模式、显示悬浮球、单线程排队生成、监听消息、内联图片大小调节、缓存保留天数；缓存管理（清理 7 天前旧图片、清空全部缓存、导出全部生图 (ZIP)） |
-| ComfyUI 配置 / NAI 配置 | 当前模式的连接与生成参数（名称随模式变化）；页面底部有 **保存设置** |
-| 扩展插件 | 子插件的浏览、安装、更新与卸载，可切换仓库源通道 |
+| 通用设置 | 启用插件、自动生成、界面主题、扫描模式、显示悬浮球、单线程排队生成、图片展示模式（标准/纯净画廊/折叠/剧透遮罩）、监听消息、内联图片大小调节、缓存保留天数；缓存管理（清理 7 天前旧图片、清空全部缓存、导出全部生图 (ZIP)） |
+| ComfyUI 配置 / NAI 配置 | 当前模式的连接与生成参数（名称随模式变化；NAI 高级设置内置多角色开关与严格定位开关）；页面底部有 **保存设置** |
+| 扩展插件 | 子插件的浏览、安装、更新、前置依赖自动连带安装与本地/已内置旧插件一键卸载，支持正式版/测试版及 jsDelivr CDN 加速通道 |
 | 提示词 | 开始标记、结束标记、前置提示词、后置提示词、负面提示词、自定义正则 |
 | 生成测试 | 输入测试提示词并 **测试生成**，用于检查连接和参数 |
 | 图片历史 | 已生成的图片，可搜索、只看当前聊天、收藏、删除、复制提示词；点击图片在查看器中打开，可下载原图 |
@@ -180,23 +180,22 @@ RBQ生图扩展是一个 [SillyTavern](https://github.com/SillyTavern/SillyTaver
 
 ## 子插件
 
-在控制台 **扩展插件** 页点击 **刷新**，即可浏览与安装。仓库源通道可选正式版 (main)、测试版 (beta) 或测试版 (jsDelivr CDN加速)，一般使用正式版。
+在控制台 **扩展插件** 页点击 **刷新**，即可浏览与安装。仓库源通道可选 **正式版 (main)**、**正式版 (jsDelivr CDN)**、**测试版 (beta)** 或 **测试版 (jsDelivr CDN)**（国内网络推荐使用正式版 jsDelivr CDN 通道）。安装带有前置依赖的插件（如角色工坊、漫画模式、预设工坊）时会自动连带安装其依赖项。
 
 | 插件 | 用途 |
 |------|------|
 | [智能生图触发器 (Smart Draw Trigger)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-smart-draw-trigger.md) | 调用 LLM 理解剧情并自动分镜出图，正文里不需要写标签；支持多角色构图 |
-| [角色工坊 (Character Workshop)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-character-workshop.md) | 管理角色外貌档案与服装，保持角色形象一致 |
-| [漫画模式 (Manga Mode)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-manga-mode.md) | 将剧情自动分镜成漫画页（配合智能生图触发器与 NAI V5） |
-| [NAI 多角色模式 (Multi-Char)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-multi-char.md) | 支持多角色提示词格式与坐标，对应 NAI V4.5 / V5 的多角色功能 |
+| [角色工坊 (Character Workshop)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-character-workshop.md) | 管理角色外貌档案与服装，保持角色形象一致（依赖智能生图触发器） |
+| [漫画模式 (Manga Mode)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-manga-mode.md) | 将剧情自动分镜成漫画页，配合智能生图触发器与 NAI V5（依赖智能生图触发器） |
 | [提示词预设 (Prompt Presets)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-prompt-presets.md) | 保存常用的正面/负面提示词组合，生成时自动拼接 |
-| [提示词预设工坊 (Prompt Market)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-prompt-market.md) | 浏览和分享社区画师串与提示词预设 |
+| [提示词预设工坊 (Prompt Market)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-prompt-market.md) | 浏览和分享社区画师串与提示词预设（依赖提示词预设） |
 | [NAI 图片信息提取器](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-png-metadata.md) | 读取 NovelAI / SD / ComfyUI 图片中保存的提示词与参数 |
 | [图库云同步与存储管理 (Gallery Sync & Storage)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-gallery-sync.md) | 把图片同步到酒馆服务端，换设备也能看到 |
-| [图片隐私模式 (Image Privacy Mode)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-image-privacy-mode.md) | 折叠或遮挡正文中的图片，适合公共场合 |
 | [Grok 生图插件 (Grok Draw)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-grok-draw.md) | 新增 Grok 生图模式 |
 | [摸鱼悬浮球](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-custom-floating-icon.md) | 更换悬浮球样式 |
 | [(xh)Fish语音 (Fish Audio TTS)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-fish-tts.md) | 用 Fish Audio 为剧情配音 |
-| [安卓保存修复 (Save Downloads Fix)](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-save-downloads-fix.md) | 修复安卓版 TauriTavern 保存图片时报错 |
+
+> **已合入主插件（v0.3.129+）**：原「NAI 多角色模式」「图片隐私模式」「安卓保存修复」三个基础子插件已直接内置到主插件中，开箱即用；老用户在扩展插件页可将对应的旧子插件安全卸载清理。
 
 > 智能生图触发器需要单独配置一个 LLM 接口。v6.5.46 起，如果浏览器直连该接口被跨域拦截，它会自动改走 SillyTavern 自带的代理，再不行则通过 SillyTavern 后端转发；只有这些方式都失败时，才会提示你在 SillyTavern 的 `config.yaml` 中设置 `enableCorsProxy: true` 并重启 SillyTavern。如果接口不是 OpenAI 兼容格式（自定义 HTTP 请求），无法通过后端转发，仍需开启 `enableCorsProxy` 并重启。
 
@@ -220,31 +219,29 @@ v0.3.122 之前版本的问题，更新到最新版本即可。
 
 图片只缓存在当前浏览器，超过 **缓存保留天数** 或清空缓存后会被删除。需要跨设备查看时，安装「图库云同步与存储管理」子插件。
 
-### 安卓 TauriTavern 保存图片报错
+### 安卓 TauriTavern 保存图片报错或保存几十张后失效
 
-安装「安卓保存修复 (Save Downloads Fix)」子插件。
+更新主插件至 **v0.3.129 及以上**（已内置安卓保存修复与死 blob 自愈，开箱即用）；若暂未更新主插件，可在子插件中心安装「安卓保存修复 (Save Downloads Fix)」v1.0.2+。
 
 ## 开发者
 
-扩展通过 `window.RBQ` 向子插件开放接口，常用的有：
+扩展通过 `window.RBQ`（API **v1.2.0**）向子插件开放完整接口，常用的有：
 
-- `RBQ.api.registerMode(id, meta, generateFn)`：注册新的生图模式，会出现在 **模式** 下拉框中；
-- `RBQ.api.generateImage(prompt, reason, meta, onProgress)`：调用当前模式生成图片；
-- `RBQ.api.getSettings()`、`RBQ.api.isStreamingActive()`、`RBQ.api.getContext()` 等读取状态的方法；
-- `RBQ.on(event, callback)`：在生成请求发出前修改请求内容，例如 `buildNaiV4Payload`（NAI 请求参数）、`buildComfyUiWorkflow`（ComfyUI 工作流）；
-- `RBQ.ui.addSettingPanel(id, title, renderHtmlFn)`：在控制台中添加设置页。
+- **生命周期与事件**：`RBQ.on('core:ui-ready' | 'mode:changed' | 'buildNaiV4Payload' | 'buildGeneratePayload' | 'buildComfyUiWorkflow' | 'profile:switched', cb)`、`RBQ.registerCleanup(pluginId, cleanupFn)`；
+- **生图与模式扩展**：`RBQ.api.registerMode(id, meta, generateFn)`、`RBQ.api.generateImage(prompt, reason, meta, onProgress, options)`（支持 `AbortSignal` 取消、结构化进度与纯净隔离模式）；
+- **状态与插件管理**：`RBQ.api.getSettings()`、`RBQ.api.saveSettingsNow()`、`RBQ.api.isStreamingActive()`、`RBQ.api.getContext()`、`RBQ.api.installPluginById(id)`、`RBQ.api.isPluginInstalled(id)`、`RBQ.builtinFeatures`；
+- **界面扩展**：`RBQ.ui.addSettingPanel(id, title, renderHtmlFn)`、`RBQ.ui.registerTestAction(action)`。
 
-入门示例见 [Hello World 子插件说明](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-core-hello.md)，全部子插件源码在 [RBQ-Draw-Plugins](https://github.com/TTWParty/RBQ-Draw-Plugins)。
+完整 API 接口文档与开发规范请查阅 [RBQ-Draw-Plugins API 文档](https://github.com/TTWParty/RBQ-Draw-Plugins#宿主-api-规范-rbq-api-reference--v120)，入门模板见 [Hello World 开发者模板](https://github.com/TTWParty/RBQ-Draw-Plugins/blob/main/docs/plugins/rbq-core-hello.md)。
 
 ## 最近更新
 
+- **v0.3.129**：根治生成几十张图后下载失效（死 blob 链接自愈与 LRU 刷新）；正式内置安卓保存修复、NAI 多角色模式与图片隐私模式；子插件中心支持 `requires` 依赖拓扑排序与自动连带安装、正式版 jsDelivr CDN 加速通道、本地/已内置旧插件清理，并开放 RBQ API v1.2.0（`core:ui-ready`、`mode:changed`、`installPluginById` 等）。
+- **v0.3.128**：用 `Proxy` 透明作用域代理替换 `Object.create`，修复跨插件 `RBQ.api` 共享协议失效（如开启漫画模式后无法生图的问题）。
+- **v0.3.127**：NovelAI 官方直连 1:1 对齐官网 V5 Multipart 新格式与服务端参考图缓存（HMAC-SHA256 + `INVALID_CACHE_KEYS` 自动补传重试）。
+- **v0.3.126**：收藏永久防清理、跨聊天隔离与第 0 楼保护、全链路超时防死锁、插件生命周期自动回收与热重载。
+- **v0.3.125**：NAI 自定义中转请求净化（移除自动测活、拦截 POST 重定向丢包、URL 精确解析）。
 - **v0.3.124**：修复 AI 流式输出时手机上明显卡顿的问题，出图后少保存一次设置；NovelAI 精准参考、.naiv4vibe、Variety+、噪声调度与付费步数上限对齐官网；子插件可以取消生图、显示排队进度并拿到错误类型。
-- **v0.3.123**：子插件点「更新」后会等新版本保存好再提示刷新，不用再等一会才刷新；一次更新多个插件不会再只成功一个。
-- **v0.3.122**：自动生成改为等 AI 回复全部输出完毕后再开始，修复流式输出时同一张图生成两次的问题；已生成的图片刷新后直接显示不再重复生成；后面的消息出现相同提示词时也能正常出图。
-- **v0.3.118 – v0.3.121**：NAI 自定义接口兼容性优化。
-- **v0.3.117**：修复 v0.3.116 引入的生图报错。
-- **v0.3.116**：提示词工坊试炼与基准测试不再叠加本地前后置提示词、画师预设和参考图。
-- **v0.3.115**：自动修正 NovelAI 权重语法中结尾紧贴数字的情况，避免画面崩坏。
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 

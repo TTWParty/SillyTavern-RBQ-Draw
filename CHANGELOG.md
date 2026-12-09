@@ -1,7 +1,15 @@
 # 更新日志
 
 > 本文件由 `scripts/gen-changelog.js` 根据 `manifest.json` 中的 `changelogs`（以及 `scripts/` 下的补充说明）自动生成，请不要手动修改。
-> 当前版本：**v0.3.128**
+> 当前版本：**v0.3.129**
+
+## v0.3.129
+
+- 大图下载失效根治、三大基础能力内置化与插件底座全面升级
+  - **杜绝死 blob 下载链接**：新增 isStaleBlobUrl 校验并修正 renderViewer 下载优先级（新鲜 localBlob 优先于可能已被淘汰吊销的旧 current.url），为下载按钮写入 data-cache-id；左右切图与点击缩略图自动从 IndexedDB 复活已吊销原图，objectUrlCache 命中刷新 LRU 并扩容至 80；导出 JSON / .naiv4vibe 延迟 15s 释放 ObjectURL
+  - **三大基础设施正式内置核心**：将「安卓 TauriTavern 保存修复」「NAI 多角色模式」「图片隐私展示模式（标准/纯净画廊/折叠/剧透遮罩）」原生合入主插件，开箱即用、零轮询、非激活态零开销；自动跳过已内置旧子插件防双份冲突，完整继承原有配置键
+  - **子插件中心底座加固**：支持 plugins.json 的 requires 依赖声明（启动拓扑排序 + 安装自动连带装前置依赖 + 更新底座后热重载下游插件）与 deprecatedInCore 优雅退场；新增「已内置 / 本地残留插件」清理视图（远程下架或断网时仍可卸载，杜绝僵尸插件）；新增正式版 jsDelivr CDN 加速通道并持久化仓库源选择；修复 autoUpdateInstalledPlugins 仅严格升级不降级且不强行重开已禁用插件
+  - **RBQ API v1.2.0**：新增 core:ui-ready、mode:changed 生命周期事件，开放 RBQ.coreVersion、RBQ.uiReady、RBQ.builtinFeatures 以及 getCoreVersion / isPluginInstalled / isBuiltinFeature / getInstalledPlugins / installPluginById / uninstallPluginById / getImagePrivacyMode / setImagePrivacyMode 接口
 
 ## v0.3.128
 
