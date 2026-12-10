@@ -2,7 +2,7 @@
 
 RBQ生图扩展是一个 [SillyTavern](https://github.com/SillyTavern/SillyTavern)（酒馆）扩展：它识别聊天消息里的生图标签，在消息中原位显示「生成图片」按钮和生成结果。支持 **NovelAI** 和 **ComfyUI**，也可以通过子插件接入其他生图后端，或让 AI 自动为剧情分镜出图。
 
-当前版本：**v0.3.129** · [更新日志](CHANGELOG.md) · [赞助者](SPONSORS.md) · [QQ 交流群：975575164](#交流与反馈)
+当前版本：**v0.3.130** · [更新日志](CHANGELOG.md) · [赞助者](SPONSORS.md) · [QQ 交流群：975575164](#交流与反馈)
 
 <p align="center">
   <img src="assets/screenshots/inline-card.png" width="640" alt="聊天消息中的生图卡片">
@@ -219,9 +219,10 @@ v0.3.122 之前版本的问题，更新到最新版本即可。
 
 图片只缓存在当前浏览器，超过 **缓存保留天数** 或清空缓存后会被删除。需要跨设备查看时，安装「图库云同步与存储管理」子插件。
 
-### 安卓 TauriTavern 保存图片报错或保存几十张后失效
+### 安卓保存图片报「Failed to build unique file: .../Download/download.png」或保存几十张后失效
 
-更新主插件至 **v0.3.129 及以上**（已内置安卓保存修复与死 blob 自愈，开箱即用）；若暂未更新主插件，可在子插件中心安装「安卓保存修复 (Save Downloads Fix)」v1.0.2+。
+- **原因**：安卓系统对 `Download` 目录下同名文件有 **32 次自动编号上限**（`download.png` ~ `download (32).png`），攒满 33 张后继续保存同名 `download.png` 会被系统直接拒绝（最常见于在浏览器里长按图片保存 `blob:` 图）。
+- **处理**：打开手机文件管理，把 `Download` 文件夹里的 `download*.png` 移走、重命名或清理即可立即恢复；同时更新主插件至 **v0.3.130 及以上**（下载按钮统一转同源 Blob + 毫秒级唯一文件名，安卓 TauriTavern 桥自动改写 `download.png` 为唯一名），平时尽量点查看器右上角下载按钮保存。
 
 ## 开发者
 
@@ -236,6 +237,7 @@ v0.3.122 之前版本的问题，更新到最新版本即可。
 
 ## 最近更新
 
+- **v0.3.130**：彻底防安卓下载撞 32 次重名上限（`Failed to build unique file: download.png`）——移除查看器下载按钮 `target="_blank"`，点击下载统一通过本地缓存/同源 Blob 与毫秒级唯一文件名保存，安卓保存桥自动改写泛用 `download.png`。
 - **v0.3.129**：根治生成几十张图后下载失效（死 blob 链接自愈与 LRU 刷新）；正式内置安卓保存修复、NAI 多角色模式与图片隐私模式；子插件中心支持 `requires` 依赖拓扑排序与自动连带安装、正式版 jsDelivr CDN 加速通道、本地/已内置旧插件清理，并开放 RBQ API v1.2.0（`core:ui-ready`、`mode:changed`、`installPluginById` 等）。
 - **v0.3.128**：用 `Proxy` 透明作用域代理替换 `Object.create`，修复跨插件 `RBQ.api` 共享协议失效（如开启漫画模式后无法生图的问题）。
 - **v0.3.127**：NovelAI 官方直连 1:1 对齐官网 V5 Multipart 新格式与服务端参考图缓存（HMAC-SHA256 + `INVALID_CACHE_KEYS` 自动补传重试）。

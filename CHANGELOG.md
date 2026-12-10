@@ -1,7 +1,13 @@
 # 更新日志
 
 > 本文件由 `scripts/gen-changelog.js` 根据 `manifest.json` 中的 `changelogs`（以及 `scripts/` 下的补充说明）自动生成，请不要手动修改。
-> 当前版本：**v0.3.129**
+> 当前版本：**v0.3.130**
+
+## v0.3.130
+
+- 彻底防安卓下载撞 32 次重名上限（Failed to build unique file: download.png）
+  - **查看器下载同源 Blob 化**：移除下载按钮上的 target="_blank"，改为点击时实时生成带毫秒与随机码的唯一文件名（rbq_<模式>_YYYYMMDD_HHMMSS_mmm_xxxx.`<ext>`），并将图片统一通过本地 IndexedDB 或同源 Blob 触发下载；即使在普通安卓浏览器（Chrome / Via / Edge 等）下载跨域图片，也 100% 生效自定义唯一文件名，不再退化为 download.png
+  - **泛用文件名自动防撞**：内置安卓保存修复遇到 download.png / image.png 等泛用文件名时自动改写为唯一时间戳文件名，彻底避开安卓 MediaStore 同名文件 32 次重试上限（Failed to build unique file）
 
 ## v0.3.129
 
